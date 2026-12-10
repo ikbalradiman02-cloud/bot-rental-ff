@@ -1,0 +1,66 @@
+{
+  "adminPassword": "ikbal123",
+  "storeName": "RENTAL FF IKBAL",
+  "website": "https://ikbalrental.my.id/",
+  "csNumber": "0882020435168",
+  "payment": {
+    "danaNumber": "0882019419341",
+    "danaName": "SUDIRMAN",
+    "qrisName": "TOKO KELONTONG IKBAL",
+    "qrisString": "00020101021126570011ID.DANA.WWW011893600915301031146302090103114630303UMI51440014ID.CO.QRIS.WWW0215ID10264994066540303UMI5204549953033605802ID5920TOKO KELONTONG IKBAL6015Kabupaten Sinja61059277663049D56",
+    "qrisImage": ""
+  },
+  "media": {
+    "loginVideo": "",
+    "logoutVideo": ""
+  },
+  "packages": [
+    { "id": "1", "name": "2 JAM", "hours": 2, "price": 7000 },
+    { "id": "2", "name": "3 JAM", "hours": 3, "price": 10000 },
+    { "id": "3", "name": "PAKETAN 12 JAM", "hours": 12, "price": 15000 },
+    { "id": "4", "name": "SEHARI FULL", "hours": 24, "price": 27000 }
+  ],
+  "accounts": [
+    {
+      "code": "P1",
+      "desc": "Skin SG OPM, Rank Heroic, Vault Rame",
+      "username": "ikbalff1@gmail.com",
+      "password": "PasswordP1",
+      "image": "",
+      "status": "KOSONG",
+      "rentedBy": "",
+      "rentedUntil": 0
+    },
+    {
+      "code": "P2",
+      "desc": "AK Draco Max, Bundle Old, Rank Master",
+      "username": "ikbalff2@gmail.com",
+      "password": "PasswordP2",
+      "image": "",
+      "status": "KOSONG",
+      "rentedBy": "",
+      "rentedUntil": 0
+    },
+    {
+      "code": "P3",
+      "desc": "SG2 Ungu, Katana Lobby, Full Emote",
+      "username": "ikbalff3@gmail.com",
+      "password": "PasswordP3",
+      "image": "",
+      "status": "KOSONG",
+      "rentedBy": "",
+      "rentedUntil": 0
+    }
+  ],
+  "messages": {
+    "welcome": "Halo kak! Selamat datang di *{STORE}* 🎮🔥\n\nSilakan pilih paket rental akun Free Fire (minimal 2 jam, tanpa ongkir):\n{PAKET_LIST}\n\nKetik angka paket yang diinginkan (contoh: *1*)",
+    "choosePayment": "Kamu memilih paket *{PAKET}* (Harga dasar: Rp{HARGA}).\n\nMau bayar lewat apa?\n*1.* DANA\n*2.* QRIS (Semua E-Wallet & M-Banking)\n\nKetik *1* atau *2*",
+    "payDana": "💳 *PEMBAYARAN VIA DANA*\n\nNo. DANA: *{DANA_NO}*\nAtas Nama: *{DANA_NAME}*\nTotal Bayar (WAJIB PAS): *Rp{NOMINAL}*\n\n⚠️ *PENTING:* Transfer sesuai nominal unik di atas sampai 3 digit terakhir agar bot otomatis memproses pesananmu!\n\nSudah transfer tapi belum terkonfirmasi? Hubungi CS darurat untuk kompensasi: wa.me/62882020435168",
+    "payQris": "📱 *PEMBAYARAN VIA QRIS*\n\nMerchant: *{QRIS_NAME}*\nTotal Bayar (WAJIB PAS): *Rp{NOMINAL}*\n\nSilakan scan QRIS di atas menggunakan DANA / GoPay / OVO / ShopeePay / M-Banking.\n\nSudah transfer tapi belum terkonfirmasi? Hubungi CS darurat untuk kompensasi: wa.me/62882020435168",
+    "paymentSuccess": "✅ *PEMBAYARAN BERHASIL DITERIMA!*\n\nSilakan pilih akun yang masih tersedia di bawah ini dengan mengetik kodenya (contoh: *P1*):",
+    "accountSent": "🎉 *DETAIL AKUN RENTAL KAMU*\n\nKode Akun: *{CODE}*\nEmail/User: `{USER}`\nPassword: `{PASS}`\nHabis Sewa: *{EXPIRED}*\n\n⛔ *ATURAN WAJIB:*\n- DILARANG mengganti password, email, atau mengaitkan bind apapun!\n- DILARANG menggunakan cheat/script ilegal!\n- Melanggar = Sewa hangus permanen.\n\nKetik *CARA LOGIN* jika butuh panduan login.",
+    "outOfStock": "😔 Maaf kak, saat ini semua stok akun sedang *DISEWA*.\n\nSilakan coba chat lagi *30 menit* ke depan ya!",
+    "timeExpired": "⏰ *WAKTU SEWA HABIS!*\n\nWaktu rental untuk akun *{CODE}* sudah berakhir.\nHarap segera *LOGOUT* dari akun sekarang juga agar bisa dipakai penyewa berikutnya. Terima kasih sudah order di *{STORE}*! 🙏"
+  },
+  "orders": []
+}
