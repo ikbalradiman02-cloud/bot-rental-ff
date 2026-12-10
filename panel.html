@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Admin — RENTAL FF IKBAL</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --primary: #22c55e; --danger: #ef4444; --accent: #3b82f6; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; }
+    .container { max-width: 720px; margin: 0 auto; }
+    .card { background: var(--card); border-radius: 12px; padding: 16px; margin-bottom: 14px; border: 1px solid #334155; }
+    h1, h2, h3 { margin-top: 0; }
+    input, textarea, select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; margin-top: 4px; margin-bottom: 10px; }
+    button { background: var(--primary); color: #052e16; font-weight: 700; border: none; padding: 10px 14px; border-radius: 8px; cursor: pointer; width: 100%; font-size: 14px; }
+    button.btn-blue { background: var(--accent); color: #fff; }
+    button.btn-red { background: var(--danger); color: #fff; }
+    button.btn-sm { width: auto; padding: 6px 10px; font-size: 12px; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; }
+    .tab { background: #334155; color: #cbd5e1; white-space: nowrap; width: auto; padding: 8px 12px; }
+    .tab.active { background: var(--primary); color: #052e16; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    .stat { background: #0f172a; padding: 12px 6px; border-radius: 10px; }
+    .stat b { font-size: 18px; display: block; color: var(--primary); }
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; }
+    .badge-ok { background: #14532d; color: #86efac; }
+    .badge-warn { background: #713f12; color: #fde047; }
+    .badge-off { background: #7f1d1d; color: #fca5a5; }
+    .hidden { display: none; }
+    .qr-box { text-align: center; background: #fff; color: #000; padding: 16px; border-radius: 12px; margin: 10px 0; }
+    .qr-box img { max-width: 240px; width: 100%; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginBox" class="card" style="margin-top: 40px;">
+    <h2>🔐 Login Panel — RENTAL FF IKBAL</h2>
+    <p style="color:var(--muted);font-size:13px;">Masukkan password admin untuk mengelola bot WhatsApp.</p>
+    <input type="password" id="passInput" placeholder="Password Admin (default: ikbal123)">
+    <button onclick="login()">MASUK PANEL</button>
+  </div>
+
+  <!-- MAIN PANEL -->
+  <div id="mainPanel" class="hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h2 style="margin:0;">🎮 RENTAL FF IKBAL</h2>
+      <button class="btn-red btn-sm" onclick="logout()">Keluar</button>
+    </div>
+
+    <!-- MENU TABS -->
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('tab-wa', this)">📱 Koneksi WA & QR</button>
+      <button class="tab" onclick="showTab('tab-dash', this)">📊 Dashboard & Darurat</button>
+      <button class="tab" onclick="showTab('tab-akun', this)">🎯 Stok Akun</button>
+      <button class="tab" onclick="showTab('tab-harga', this)">💰 Paket & Harga</button>
+      <button class="tab" onclick="showTab('tab-media', this)">🖼️ Media & QRIS</button>
+      <button class="tab" onclick="showTab('tab-teks', this)">💬 Teks Balasan</button>
+      <button class="tab" onclick="showTab('tab-order', this)">🧾 List Order</button>
+    </div>
+
+    <!-- TAB 1: KONEKSI WHATSAPP & QR -->
+    <div id="tab-wa" class="tab-content card">
+      <h3>📱 Status Bot WhatsApp</h3>
+      <p id="waMsg" style="font-weight:bold;color:#38bdf8;">Memuat status...</p>
+      <div id="waConnectedInfo" class="hidden">
+        <p>Nomor Bot Aktif: <b id="waPhone" style="color:var(--primary)">-</b></p>
+        <p style="font-size:13px;color:var(--muted);">Bot sudah siap membalas chat pelanggan 24 jam otomatis.</p>
+      </div>
+      <div id="waQrContainer" class="qr-box hidden">
+        <img id="waQrImg" src="" alt="QR WhatsApp">
+        <p style="font-size:13px;margin:8px 0 0;">Buka <b>WhatsApp > Titik Tiga > Perangkat Tertaut > Tautkan Perangkat</b> lalu scan QR ini.</p>
+      </div>
+      <button class="btn-red" style="margin-top:10px;" onclick="resetWA()">🔄 Reset Sesi / Munculkan QR Baru</button>
+    </div>
+
+    <!-- TAB 2: DASHBOARD & TOMBOL DARURAT -->
+    <div id="tab-dash" class="tab-content hidden">
+      <div class="card">
+        <h3>📊 Ringkasan Hari Ini</h3>
+        <div class="grid-3">
+          <div class="stat"><b id="statOrders">0</b><span>Order Hari Ini</span></div>
+          <div class="stat"><b id="statIncome">Rp0</b><span>Duit Masuk</span></div>
+          <div class="stat"><b id="statStock">0/0</b><span>Kosong/Disewa</span></div>
+        </div>
+      </div>
+
+      <div class="card" style="border-color:#eab308;">
+        <h3>🚨 Tombol Darurat (Konfirmasi Manual)</h3>
+        <p style="font-size:13px;color:var(--muted);">Jika pembeli sudah transfer tapi notif DANA/MacroDroid telat masuk, masukkan nomor WA pembeli di bawah:</p>
+        <input type="text" id="manualPhone" placeholder="Contoh: 0882020435168">
+        <button onclick="manualApprove()">✅ TANDAI LUNAS - KIRIM AKUN</button>
+      </div>
+
+      <div class="card">
+        <h3>🔑 Ganti Password Panel</h3>
+        <input type="text" id="newAdminPass" placeholder="Password baru panel">
+        <button class="btn-blue" onclick="changePassword()">Simpan Password Baru</button>
+      </div>
+    </div>
+
+    <!-- TAB 3: STOK AKUN -->
+    <div id="tab-akun" class="tab-content card hidden">
+      <h3>🎯 Kelola Stok Akun (P1, P2, P3, dst)</h3>
+      <div id="accountList"></div>
+      <hr style="border-color:#334155;margin:16px 0;">
+      <h4>➕ Tambah Akun Baru</h4>
+      <input type="text" id="newAccCode" placeholder="Kode Akun (contoh: P4)">
+      <input type="text" id="newAccDesc" placeholder="Deskripsi (contoh: SG2 Merah, Rank Heroic)">
+      <input type="text" id="newAccUser" placeholder="Email / Username Login">
+      <input type="text" id="newAccPass" placeholder="Password Akun">
+      <button class="btn-blue" onclick="addAccount()">+ Tambah Akun</button>
+    </div>
+
+    <!-- TAB 4: EDIT HARGA & PAKET -->
+    <div id="tab-harga" class="tab-content card hidden">
+      <h3>💰 Edit Paket & Harga Rental</h3>
+      <div id="packageList"></div>
+      <hr style="border-color:#334155;margin:16px 0;">
+      <h4>➕ Tambah Paket Baru</h4>
+      <input type="text" id="newPkgName" placeholder="Nama Paket (contoh: 6 JAM)">
+      <input type="number" id="newPkgHours" placeholder="Durasi dalam Jam (contoh: 6)">
+      <input type="number" id="newPkgPrice" placeholder="Harga Rupiah (contoh: 12000)">
+      <button class="btn-blue" onclick="addPackage()">+ Tambah Paket</button>
+    </div>
+
+    <!-- TAB 5: UPLOAD MEDIA & QRIS -->
+    <div id="tab-media" class="tab-content card hidden">
+      <h3>🖼️ Pengaturan Pembayaran & Media</h3>
+      <label>Nomor DANA</label>
+      <input type="text" id="payDanaNo">
+      <label>Atas Nama DANA</label>
+      <input type="text" id="payDanaName">
+      <label>Atas Nama QRIS</label>
+      <input type="text" id="payQrisName">
+      <button onclick="saveAll()">💾 Simpan Info Pembayaran</button>
+
+      <hr style="border-color:#334155;margin:16px 0;">
+      <label>Upload Foto QRIS Manual (Opsional — jika kosong bot otomatis bikin QRIS Dinamis sesuai nominal unik)</label>
+      <input type="file" accept="image/*" onchange="uploadMedia(this, 'qrisImage')">
+      <small id="infoQrisImg" style="color:var(--primary);display:block;margin-bottom:10px;"></small>
+
+      <label>Upload Video Cara Login (MP4)</label>
+      <input type="file" accept="video/*" onchange="uploadMedia(this, 'loginVideo')">
+      <small id="infoLoginVid" style="color:var(--primary);display:block;margin-bottom:10px;"></small>
+
+      <label>Upload Video Cara Logout (MP4)</label>
+      <input type="file" accept="video/*" onchange="uploadMedia(this, 'logoutVideo')">
+      <small id="infoLogoutVid" style="color:var(--primary);display:block;margin-bottom:10px;"></small>
+    </div>
+
+    <!-- TAB 6: EDIT BALASAN BOT -->
+    <div id="tab-teks" class="tab-content card hidden">
+      <h3>💬 Edit Teks Balasan Bot</h3>
+      <p style="font-size:12px;color:var(--muted);">Jangan hapus kode dalam kurung kurawal seperti {NOMINAL}, {CODE}, {USER}, {PASS}.</p>
+      <label>Pesan Sambutan & Menu Paket</label>
+      <textarea id="msgWelcome" rows="5"></textarea>
+      <label>Pesan Pilih Metode Bayar</label>
+      <textarea id="msgChoosePay" rows="4"></textarea>
+      <label>Pesan Bayar DANA</label>
+      <textarea id="msgPayDana" rows="5"></textarea>
+      <label>Pesan Bayar QRIS</label>
+      <textarea id="msgPayQris" rows="5"></textarea>
+      <label>Pesan Pembayaran Lunas (Pilih Akun)</label>
+      <textarea id="msgPaySuccess" rows="3"></textarea>
+      <label>Pesan Kirim Akun & Aturan</label>
+      <textarea id="msgAccSent" rows="6"></textarea>
+      <label>Pesan Stok Habis</label>
+      <textarea id="msgOutStock" rows="3"></textarea>
+      <label>Pesan Waktu Sewa Habis</label>
+      <textarea id="msgExpired" rows="4"></textarea>
+      <button onclick="saveAll()">💾 Simpan Semua Balasan Bot</button>
+    </div>
+
+    <!-- TAB 7: LIST ORDER -->
+    <div id="tab-order" class="tab-content card hidden">
+      <h3>🧾 Riwayat Order Masuk</h3>
+      <div id="orderList"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let adminPass = localStorage.getItem('ikbal_pass') || '';
+let db = null;
+
+if (adminPass) loadData();
+
+async function login() {
+  const pass = document.getElementById('passInput').value;
+  const res = await fetch('/api/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password: pass })
+  });
+  if (res.ok) {
+    adminPass = pass;
+    localStorage.setItem('ikbal_pass', pass);
+    loadData();
+  } else {
+    alert('Password salah!');
+  }
+}
+
+function logout() {
+  localStorage.removeItem('ikbal_pass');
+  location.reload();
+}
+
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.getElementById(id).classList.remove('hidden');
+  btn.classList.add('active');
+}
+
+async function loadData() {
+  const res = await fetch('/api/data', { headers: { 'x-admin-password': adminPass } });
+  if (!res.ok) {
+    document.getElementById('loginBox').classList.remove('hidden');
+    document.getElementById('mainPanel').classList.add('hidden');
+    return;
+  }
+  const json = await res.json();
+  db = json.data;
+  const wa = json.waStatus;
+
+  document.getElementById('loginBox').classList.add('hidden');
+  document.getElementById('mainPanel').classList.remove('hidden');
+
+  // Update Status WA & QR
+  document.getElementById('waMsg').innerText = wa.message;
+  if (wa.connected) {
+    document.getElementById('waConnectedInfo').classList.remove('hidden');
+    document.getElementById('waQrContainer').classList.add('hidden');
+    document.getElementById('waPhone').innerText = wa.phone;
+  } else if (wa.qrDataUrl) {
+    document.getElementById('waConnectedInfo').classList.add('hidden');
+    document.getElementById('waQrContainer').classList.remove('hidden');
+    document.getElementById('waQrImg').src = wa.qrDataUrl;
+  } else {
+    document.getElementById('waConnectedInfo').classList.add('hidden');
+    document.getElementById('waQrContainer').classList.add('hidden');
+  }
+
+  renderAll();
+}
+
+// Auto refresh status QR & order setiap 4 detik
+setInterval(() => { if (adminPass) loadData(); }, 4000);
+
+function renderAll() {
+  // Dashboard Stats
+  const today = new Date().toDateString();
+  const todayOrders = db.orders.filter(o => new Date(o.createdAt).toDateString() === today);
+  const paidToday = todayOrders.filter(o => o.status === 'LUNAS' || o.status === 'HABIS');
+  const income = paidToday.reduce((sum, o) => sum + o.nominal, 0);
+  const freeCount = db.accounts.filter(a => a.status === 'KOSONG').length;
+  const rentedCount = db.accounts.filter(a => a.status === 'DISEWA').length;
+
+  document.getElementById('statOrders').innerText = todayOrders.length;
+  document.getElementById('statIncome').innerText = 'Rp' + income.toLocaleString('id-ID');
+  document.getElementById('statStock').innerText = `${freeCount} / ${rentedCount}`;
+
+  // Render Akun
+  document.getElementById('accountList').innerHTML = db.accounts.map((a, i) => `
+    <div style="background:#0f172a;padding:12px;border-radius:10px;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <b>${a.code} — <span class="badge ${a.status==='KOSONG'?'badge-ok':'badge-warn'}">${a.status}</span></b>
+        <div>
+          <button class="btn-sm btn-blue" onclick="toggleStatus(${i})">Set ${a.status==='KOSONG'?'DISEWA':'KOSONG'}</button>
+          <button class="btn-sm btn-red" onclick="delAccount(${i})">Hapus</button>
+        </div>
+      </div>
+      <input type="text" value="${a.desc}" onchange="db.accounts[${i}].desc=this.value;saveAll()">
+      <input type="text" value="${a.username}" onchange="db.accounts[${i}].username=this.value;saveAll()">
+      <input type="text" value="${a.password}" onchange="db.accounts[${i}].password=this.value;saveAll()">
+      <label style="font-size:12px;">Upload Foto Akun ${a.code}:</label>
+      <input type="file" accept="image/*" onchange="uploadAccImg(this, ${i})">
+      ${a.image ? `<small style="color:#4ade80;">Foto terpasang: ${a.image}</small>` : ''}
+    </div>
+  `).join('');
+
+  // Render Paket
+  document.getElementById('packageList').innerHTML = db.packages.map((p, i) => `
+    <div style="background:#0f172a;padding:10px;border-radius:8px;margin-bottom:8px;">
+      <b>Paket #${p.id}</b>
+      <input type="text" value="${p.name}" onchange="db.packages[${i}].name=this.value;saveAll()">
+      <input type="number" value="${p.hours}" onchange="db.packages[${i}].hours=Number(this.value);saveAll()">
+      <input type="number" value="${p.price}" onchange="db.packages[${i}].price=Number(this.value);saveAll()">
+      <button class="btn-sm btn-red" onclick="delPackage(${i})">Hapus Paket</button>
+    </div>
+  `).join('');
+
+  // Media & Payment
+  document.getElementById('payDanaNo').value = db.payment.danaNumber;
+  document.getElementById('payDanaName').value = db.payment.danaName;
+  document.getElementById('payQrisName').value = db.payment.qrisName;
+  document.getElementById('infoQrisImg').innerText = db.payment.qrisImage ? 'File: ' + db.payment.qrisImage : 'Mode: QRIS Dinamis Otomatis';
+  document.getElementById('infoLoginVid').innerText = db.media.loginVideo ? 'Video terpasang: ' + db.media.loginVideo : 'Belum ada video';
+  document.getElementById('infoLogoutVid').innerText = db.media.logoutVideo ? 'Video terpasang: ' + db.media.logoutVideo : 'Belum ada video';
+
+  // Teks Balasan
+  document.getElementById('msgWelcome').value = db.messages.welcome;
+  document.getElementById('msgChoosePay').value = db.messages.choosePayment;
+  document.getElementById('msgPayDana').value = db.messages.payDana;
+  document.getElementById('msgPayQris').value = db.messages.payQris;
+  document.getElementById('msgPaySuccess').value = db.messages.paymentSuccess;
+  document.getElementById('msgAccSent').value = db.messages.accountSent;
+  document.getElementById('msgOutStock').value = db.messages.outOfStock;
+  document.getElementById('msgExpired').value = db.messages.timeExpired;
+
+  // List Order
+  document.getElementById('orderList').innerHTML = db.orders.slice(0, 30).map(o => `
+    <div style="background:#0f172a;padding:10px;border-radius:8px;margin-bottom:8px;font-size:13px;">
+      <div style="display:flex;justify-content:space-between;">
+        <b>${o.id} • ${o.phone}</b>
+        <span class="badge ${o.status==='LUNAS'?'badge-ok':(o.status==='MENUNGGU'?'badge-warn':'badge-off')}">${o.status}</span>
+      </div>
+      <div>Paket: ${o.packageName} (${o.method}) — <b>Rp${o.nominal.toLocaleString('id-ID')}</b></div>
+      <div>Akun: ${o.accountCode || '-'}</div>
+    </div>
+  `).join('') || '<p>Belum ada order.</p>';
+}
+
+async function saveAll() {
+  db.payment.danaNumber = document.getElementById('payDanaNo').value;
+  db.payment.danaName = document.getElementById('payDanaName').value;
+  db.payment.qrisName = document.getElementById('payQrisName').value;
+
+  db.messages.welcome = document.getElementById('msgWelcome').value;
+  db.messages.choosePayment = document.getElementById('msgChoosePay').value;
+  db.messages.payDana = document.getElementById('msgPayDana').value;
+  db.messages.payQris = document.getElementById('msgPayQris').value;
+  db.messages.paymentSuccess = document.getElementById('msgPaySuccess').value;
+  db.messages.accountSent = document.getElementById('msgAccSent').value;
+  db.messages.outOfStock = document.getElementById('msgOutStock').value;
+  db.messages.timeExpired = document.getElementById('msgExpired').value;
+
+  await fetch('/api/save', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-admin-password': adminPass },
+    body: JSON.stringify(db)
+  });
+  alert('✅ Tersimpan! Perubahan langsung aktif di bot tanpa restart.');
+}
+
+function toggleStatus(i) {
+  db.accounts[i].status = db.accounts[i].status === 'KOSONG' ? 'DISEWA' : 'KOSONG';
+  if (db.accounts[i].status === 'KOSONG') { db.accounts[i].rentedBy = ''; db.accounts[i].rentedUntil = 0; }
+  saveAll();
+}
+function delAccount(i) { if (confirm('Hapus akun ini?')) { db.accounts.splice(i, 1); saveAll(); } }
+function addAccount() {
+  db.accounts.push({
+    code: document.getElementById('newAccCode').value.toUpperCase(),
+    desc: document.getElementById('newAccDesc').value,
+    username: document.getElementById('newAccUser').value,
+    password: document.getElementById('newAccPass').value,
+    image: '', status: 'KOSONG', rentedBy: '', rentedUntil: 0
+  });
+  saveAll();
+}
+
+function delPackage(i) { if (confirm('Hapus paket ini?')) { db.packages.splice(i, 1); saveAll(); } }
+function addPackage() {
+  db.packages.push({
+    id: String(db.packages.length + 1),
+    name: document.getElementById('newPkgName').value,
+    hours: Number(document.getElementById('newPkgHours').value),
+    price: Number(document.getElementById('newPkgPrice').value)
+  });
+  saveAll();
+}
+
+async function uploadAccImg(input, idx) {
+  const fd = new FormData();
+  fd.append('file', input.files[0]);
+  const res = await fetch('/api/upload', { method: 'POST', headers: { 'x-admin-password': adminPass }, body: fd });
+  const j = await res.json();
+  if (j.ok) { db.accounts[idx].image = j.url; saveAll(); }
+}
+
+async function uploadMedia(input, field) {
+  const fd = new FormData();
+  fd.append('file', input.files[0]);
+  const res = await fetch('/api/upload', { method: 'POST', headers: { 'x-admin-password': adminPass }, body: fd });
+  const j = await res.json();
+  if (j.ok) {
+    if (field === 'qrisImage') db.payment.qrisImage = j.url;
+    else db.media[field] = j.url;
+    saveAll();
+  }
+}
+
+async function manualApprove() {
+  const phone = document.getElementById('manualPhone').value;
+  const res = await fetch('/api/manual-approve', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-admin-password': adminPass },
+    body: JSON.stringify({ phone })
+  });
+  const j = await res.json();
+  alert(j.ok ? j.message : j.error);
+  loadData();
+}
+
+async function resetWA() {
+  if (!confirm('Yakin reset sesi WA dan buat QR Code baru?')) return;
+  await fetch('/api/wa-reset', { method: 'POST', headers: { 'x-admin-password': adminPass } });
+  alert('Sedang membuat QR Code baru, tunggu beberapa detik...');
+  loadData();
+}
+
+function changePassword() {
+  const p = document.getElementById('newAdminPass').value.trim();
+  if (!p) return;
+  db.adminPassword = p;
+  adminPass = p;
+  localStorage.setItem('ikbal_pass', p);
+  saveAll();
+}
+</script>
+</body>
+</html>
